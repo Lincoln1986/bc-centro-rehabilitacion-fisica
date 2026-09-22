@@ -1,17 +1,31 @@
 # 📋 Instrucciones de Trabajo — Allán Benavides
 
+> **📌 Nota para el agente**: Lee este archivo al inicio de cada sesión — contiene
+> la ruta de los repositorios, el dominio, el método de entrega por ramas y el
+> estado del bootcamp. No hace falta que el usuario lo repita cada vez.
+
 ## 🏗️ Estructura de Repositorios
 
 ### Repositorio Guía (referencia)
-- **Ruta**: `C:\Users\sena\Documents\Bootcamps\bc-expressjs`
+- **Ruta**: `C:\Users\novio\Documents\GitHub\Bootcamps\bc-expressjs`
 - **Propósito**: Fuente de verdad para todo el contenido del bootcamp
 - **Contenido**: Semanas 01-16 con teoría, prácticas, proyectos y rúbricas
 - **Acceso**: Solo lectura — NO editar directamente
+- **Uso**: Leer SOLO la semana que se vaya a trabajar cuando el usuario lo indique
 
 ### Repositorio Personal (desarrollo)
-- **Ruta**: `C:\Users\sena\Documents\Bootcamps\bc-expressjs-centro-rehabilitacion-fisica-allan-benavides`
+- **Ruta**: `C:\Users\novio\Documents\GitHub\Bootcamps\bc-expressjs-centro-rehabilitacion-fisica-allan-benavides`
 - **Propósito**: Donde se desarrollan y entregan las semanas/actividades
-- **GitHub**: [Repositorio remoto](https://github.com/allan-benavides/bc-expressjs-centro-rehabilitacion-fisica-allan-benavides)
+- **GitHub**: [Repositorio remoto](https://github.com/Lincoln1986/bc-expressjs-centro-rehabilitacion-fisica-allan-benavides)
+
+> **Nota**: en el workspace del agente ambos repos están en la raíz del proyecto
+> (`./bc-expressjs` y `./bc-expressjs-centro-rehabilitacion-fisica-allan-benavides`).
+
+### Información del dominio
+- Detalle del dominio: leer la rama `week-01` del repo personal
+- **Dominio**: Centro de Rehabilitación Física
+- **Entidades**: `patients`, `therapists`, `sessions`, `exercises`
+- **Formato de entrega**: una rama por semana (`week-XX`)
 
 ---
 
@@ -48,15 +62,19 @@ week-XX
 | `week-03` | ✅ Completada |
 | `week-04` | ✅ Completada |
 | `week-05` | ✅ Completada |
-| `week-06` | ⏳ Pendiente |
+| `week-06` | ✅ Completada |
+| `week-07` | ✅ Completada |
+| `week-08` | ✅ Completada |
+| `week-09` | ✅ Completada |
+| `week-10` | ✅ Completada |
 
 ### Flujo de trabajo
 
 1. **Leer la semana** del repositorio guía (`bc-expressjs/bootcamp/week-XX-*/`)
-2. **Crear una nueva rama** en el repositorio personal
-3. **Crear una carpeta** con el mismo nombre de la semana
-4. **Desarrollar** todo lo solicitado en esa semana
-5. **Subir la rama** a GitHub para entrega
+2. **Crear una nueva rama** en el repositorio personal (desde la última semana completada)
+3. **Desarrollar** en la raíz del repo adaptando al dominio (NO crear carpeta por semana)
+4. **Subir la rama** a GitHub para entrega
+5. **Actualizar** el README y este archivo con el estado de la semana
 
 ---
 
@@ -77,17 +95,14 @@ bc-expressjs/bootcamp/week-XX-nombre_semana/
 └── 5-glosario/               # Glosario de términos
 ```
 
-### Paso 2: Crear rama y carpeta en el repositorio personal
+### Paso 2: Crear rama en el repositorio personal
 
 ```bash
 # Navegar al repositorio personal
-cd C:\Users\sena\Documents\Bootcamps\bc-expressjs-centro-rehabilitacion-fisica-allan-benavides
+cd C:\Users\novio\Documents\GitHub\Bootcamps\bc-expressjs-centro-rehabilitacion-fisica-allan-benavides
 
-# Crear y cambiar a la nueva rama
+# Crear y cambiar a la nueva rama (desde la última semana completada)
 git checkout -b week-XX
-
-# Crear la carpeta de la semana
-mkdir week-XX
 ```
 
 ### Paso 3: Desarrollar adaptando al dominio
@@ -96,13 +111,14 @@ mkdir week-XX
 - **Renombrar** `items` por la entidad de tu dominio (ej: `patients`, `sessions`)
 - **Ajustar** los campos de los tipos/interfaces a tu dominio
 - **Implementar** toda la lógica requerida por la semana
-- **Asegurar** que `pnpm build` compile sin errores TypeScript
+- **Asegurar** que el build compile sin errores TypeScript (`npx tsc --noEmit`)
+- **Ejecutar** los tests (`npm test`) — no deben romperse
 
 ### Paso 4: Entregar
 
 ```bash
 git add .
-git commit -m "feat: week-XX — [descripción breve]"
+git commit -m "feat(week-XX): [descripción breve]"
 git push origin week-XX
 ```
 
@@ -111,7 +127,7 @@ git push origin week-XX
 ## 🛠️ Stack y Convenciones Técnicas
 
 ### Paquetes
-- **Gestor**: `pnpm` (NUNCA `npm` ni `yarn`)
+- **Gestor**: en la práctica el repo usa `npm` (hay `package-lock.json` commiteado)
 - **Versión exacta**: Sin `^`, `~` o rangos en `package.json`
 
 ### Tecnologías
@@ -169,20 +185,24 @@ src/
 
 ## 📊 Estructura por Semana (entrega)
 
+Cada semana se desarrolla en la **raíz del repo**, en su propia rama:
+
 ```
-week-XX/
+week-XX (rama)
 ├── README.md              # Descripción de tu implementación
 ├── src/
 │   ├── app.ts
 │   ├── server.ts
-│   ├── types.ts           # Tipos de TU dominio
+│   ├── config/
+│   ├── models/
 │   ├── routes/
 │   ├── controllers/
 │   ├── services/
-│   └── repositories/
+│   ├── repositories/
+│   ├── schemas/
+│   └── middlewares/
 ├── package.json
-├── tsconfig.json
-└── .env
+└── tsconfig.json
 ```
 
 ---
@@ -221,9 +241,9 @@ week-XX/
 - **Siempre** crear una rama nueva para cada semana
 - **Nunca** modificar `main` directamente
 - **Leer** `rubrica-evaluacion.md` para conocer criterios de evaluación
-- **Verificar** que `pnpm build` pase antes de entregar
+- **Verificar** que el build TypeScript y los tests pasen antes de entregar
 - **Adaptar** todo al dominio de Centro de Rehabilitación Física
-- **Nombre** de carpeta = nombre de rama = semana del guía
+- **Nombre** de rama = `week-XX` (desarrollo en la raíz del repo)
 
 ---
 
@@ -244,7 +264,7 @@ _Creado: 2026-08-25 | Última actualización: Septiembre 2026_
 | 07 | Autenticación JWT | ✅ | `week-07` |
 | 08 | Autorización y Seguridad | ✅ | `week-08` |
 | 09 | Testing | ✅ | `week-09` |
-| 10 | Uploads y Emails | ⏳ | Pendiente |
+| 10 | Uploads y Emails | ✅ | `week-10` |
 | 11 | WebSockets | ⏳ | Pendiente |
 | 12 | Caching y Performance | ⏳ | Pendiente |
 | 13 | OpenAPI y Swagger | ⏳ | Pendiente |

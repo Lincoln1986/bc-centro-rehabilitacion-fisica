@@ -32,7 +32,7 @@ Gestión de sesiones de rehabilitación física para un centro especializado.
 | 07 | Autenticación JWT | ✅ Completada | `week-07` |
 | 08 | Autorización y Seguridad | ✅ Completada | `week-08` |
 | 09 | Testing | ✅ Completada | `week-09` |
-| 10 | Uploads y Emails | ⏳ Pendiente | — |
+| 10 | Uploads y Emails | ✅ Completada | `week-10` |
 | 11 | WebSockets | ⏳ Pendiente | — |
 | 12 | Caching y Performance | ⏳ Pendiente | — |
 | 13 | OpenAPI y Swagger | ⏳ Pendiente | — |
@@ -74,6 +74,9 @@ npm run test:coverage # reporte de cobertura
 | Jest | 29.7 | Test runner |
 | Supertest | 7.1 | Testing HTTP |
 | mongodb-memory-server | 10.1 | MongoDB en RAM |
+| Multer | 1.4.5 | File uploads (memoryStorage) |
+| Cloudinary | 2.6.1 | Almacenamiento de imágenes |
+| Nodemailer | 6.10.1 | Emails transaccionales (Ethereal en dev) |
 
 ---
 
@@ -88,7 +91,7 @@ cd bc-expressjs-centro-rehabilitacion-fisica-allan-benavides
 git branch -a
 
 # Cambiar a la semana que quieras trabajar
-git checkout week-09
+git checkout week-10
 
 # Copiar variables de entorno
 cp .env.example .env
@@ -114,10 +117,39 @@ npm run dev
 
 ---
 
+## 📤 Semana 10 — Uploads y Emails
+
+### Endpoints nuevos
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| `PUT` | `/api/v1/patients/:id/photo` | Foto del paciente → Cloudinary (campo `photo`) |
+| `PUT` | `/api/v1/users/me/avatar` | Avatar del usuario → Cloudinary (campo `avatar`) |
+| `POST` | `/api/v1/auth/forgot-password` | Genera token temporal (1h) y envía email |
+| `POST` | `/api/v1/auth/reset-password` | Restaura contraseña con el token |
+
+### Reglas de upload
+
+- **Formatos**: solo JPEG, PNG y WebP (validación por MIME type)
+- **Tamaño máximo**: 5 MB
+- **Almacenamiento**: Cloudinary (`public_id` persistido en MongoDB)
+- **Reemplazo**: la imagen anterior se elimina de Cloudinary antes de subir la nueva
+
+### Emails (Nodemailer + Ethereal en dev)
+
+- **Bienvenida** → al registrar un usuario (fire-and-forget)
+- **Notificación** → al crear un paciente (recurso principal del dominio)
+- **Reset de contraseña** → con enlace y token temporal
+
+> En desarrollo se usa [Ethereal](https://ethereal.email): la preview URL se imprime en consola.
+> Configurar `CLOUDINARY_*` y `SMTP_*` en `.env` (ver `.env.example`).
+
+---
+
 ## 🔗 Repositorio Guía
 
 El contenido pedagógico (teoría, prácticas, proyectos) se encuentra en el repositorio guía del bootcamp.
 
 ---
 
-_Semana 09 completada — Septiembre 2026_
+_Semana 10 completada — Septiembre 2026_
