@@ -11,6 +11,7 @@ async function main(): Promise<void> {
     console.log(`Health: http://localhost:${PORT}/health`);
     console.log(`Auth: http://localhost:${PORT}/api/v1/auth`);
     console.log(`Patients: http://localhost:${PORT}/api/v1/patients`);
+    console.log(`Users: http://localhost:${PORT}/api/v1/users`);
   });
 }
 

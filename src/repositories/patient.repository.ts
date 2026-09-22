@@ -5,6 +5,7 @@ import { CreatePatientDto, UpdatePatientDto } from '../schemas/patient.schema';
 // REPOSITORIO DE PACIENTES
 // ============================================
 // Dominio: Centro de Rehabilitación Física
+// Semana 10: updatePhoto — persiste URL y public_id de Cloudinary
 // ============================================
 
 export async function findAll(): Promise<IPatient[]> {
@@ -13,6 +14,11 @@ export async function findAll(): Promise<IPatient[]> {
 
 export async function findById(id: string): Promise<IPatient | null> {
   return PatientModel.findById(id);
+}
+
+export async function findByIdWithPhoto(id: string): Promise<IPatient | null> {
+  // select: false en photoPublicId requiere solicitarlo explícitamente
+  return PatientModel.findById(id).select('+photoPublicId');
 }
 
 export async function findByEmail(email: string): Promise<IPatient | null> {
@@ -28,6 +34,14 @@ export async function updateById(
   data: UpdatePatientDto
 ): Promise<IPatient | null> {
   return PatientModel.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+}
+
+export async function updatePhoto(
+  id: string,
+  photoUrl: string,
+  photoPublicId: string
+): Promise<IPatient | null> {
+  return PatientModel.findByIdAndUpdate(id, { photoUrl, photoPublicId }, { new: true });
 }
 
 export async function deleteById(id: string): Promise<boolean> {

@@ -5,15 +5,19 @@ import cookieParser from 'cookie-parser';
 import authRouter from './routes/auth.routes';
 import patientRouter from './routes/patient.routes';
 import adminRouter from './routes/admin.routes';
+import userRouter from './routes/user.routes';
 import { globalLimiter, corsOptions } from './config/security';
 import { errorHandler } from './middlewares/errorHandler';
 import { notFound } from './middlewares/notFound';
+// Semana 10: inicializa la configuración de Cloudinary al importar
+import './config/cloudinary';
 
 // ============================================
 // APP — Configuración Express + Capas de Seguridad
 // ============================================
 // Dominio: Centro de Rehabilitación Física
 // Semana 08: Autorización RBAC + Seguridad HTTP
+// Semana 10: Uploads (Cloudinary) + Emails (Nodemailer)
 // ============================================
 
 export const app = express();
@@ -38,10 +42,11 @@ app.use(cookieParser());
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/patients', patientRouter);
 app.use('/api/v1/admin', adminRouter);
+app.use('/api/v1/users', userRouter); // Semana 10: avatar
 
 // ─── 6. Health check ────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
-  res.status(200).json({ status: 'ok', week: '09', domain: 'Centro de Rehabilitación Física' });
+  res.status(200).json({ status: 'ok', week: '10', domain: 'Centro de Rehabilitación Física' });
 });
 
 // ─── 7. Middlewares de errores (siempre al final) ───────────────────────────

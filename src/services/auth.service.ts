@@ -1,20 +1,24 @@
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
 import { AppError } from '../errors/AppError';
 import * as usersRepository from '../repositories/users.repository';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt';
 import { RegisterDto, LoginDto } from '../schemas/auth.schema';
 import { IUser } from '../models/user.model';
+import { sendWelcomeEmail, sendResetPasswordEmail } from './email.service';
 
 // ============================================
 // SERVICIO DE AUTENTICACIÓN
 // ============================================
 // Dominio: Centro de Rehabilitación Física
 // Semana 07: Autenticación JWT
+// Semana 10: Email de bienvenida + reset de contraseña con token temporal
 // ============================================
 
 const SALT_ROUNDS = 10;
 const COOKIE_ACCESS_MAX_AGE = 15 * 60 * 1000; // 15 minutos
 const COOKIE_REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 días
+const RESET_TOKEN_MAX_AGE_MS = 60 * 60 * 1000; // 1 hora
 
 export interface TokenCookieOptions {
   accessToken: string;
@@ -28,7 +32,14 @@ export async function register(dto: RegisterDto): Promise<IUser> {
   if (existing) throw new AppError(409, 'El email ya está registrado');
 
   const hashedPassword = await bcrypt.hash(dto.password, SALT_ROUNDS);
-  return usersRepository.create({ ...dto, password: hashedPassword });
+  const user = await usersRepository.create({ ...dto, password: hashedPassword });
+
+  // Semana 10: email de bienvenida (fire-and-forget — no bloquea la respuesta)
+  sendWelcomeEmail(user.email, user.name).catch((err) =>
+    console.error('Error enviando email de bienvenida:', err)
+  );
+
+  return user;
 }
 
 export async function login(dto: LoginDto): Promise<TokenCookieOptions> {
@@ -102,4 +113,40 @@ export async function getMe(userId: string): Promise<IUser> {
   const user = await usersRepository.findById(userId);
   if (!user) throw new AppError(404, 'Usuario no encontrado');
   return user;
+}
+
+// ─── Semana 10: Reset de contraseña ─────────────────────────────────────────
+
+/**
+ * Paso 1 — Solicitar reset.
+ * Genera un token aleatorio (32 bytes) con expiración de 1 hora,
+ * lo persiste en el usuario y envía el email con el enlace.
+ * Si el email no existe NO se revela (evita user enumeration).
+ */
+export async function forgotPassword(email: string): Promise<void> {
+  const user = await usersRepository.findByEmail(email);
+  if (!user) return; // respuesta idéntica en el controlador
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const expiresAt = new Date(Date.now() + RESET_TOKEN_MAX_AGE_MS);
+
+  await usersRepository.saveResetToken(String(user._id), rawToken, expiresAt);
+
+  const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
+  const resetUrl = `${frontendUrl}/reset-password?token=${rawToken}`;
+
+  await sendResetPasswordEmail(user.email, user.name, resetUrl);
+}
+
+/**
+ * Paso 2 — Usar el token.
+ * Valida que el token exista y no haya expirado, actualiza la
+ * contraseña y limpia el token (de un solo uso).
+ */
+export async function resetPassword(rawToken: string, newPassword: string): Promise<void> {
+  const user = await usersRepository.findByResetToken(rawToken);
+  if (!user) throw new AppError(400, 'Token inválido o expirado');
+
+  const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  await usersRepository.updatePassword(String(user._id), hashedPassword);
 }

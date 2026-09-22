@@ -5,6 +5,7 @@ import mongoose, { Document, Schema } from 'mongoose';
 // ============================================
 // Dominio: Centro de Rehabilitación Física
 // Recurso principal: Pacientes del centro
+// Semana 10: Foto del paciente almacenada en Cloudinary
 // ============================================
 
 export interface IPatient extends Document {
@@ -18,6 +19,8 @@ export interface IPatient extends Document {
   emergencyContact: string;
   emergencyPhone: string;
   active: boolean;
+  photoUrl?: string;
+  photoPublicId?: string;
   registeredBy: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -73,6 +76,14 @@ const patientSchema = new Schema<IPatient>(
     active: {
       type: Boolean,
       default: true,
+    },
+    // Semana 10: foto del paciente en Cloudinary
+    photoUrl: {
+      type: String,
+    },
+    photoPublicId: {
+      type: String,
+      select: false,
     },
     registeredBy: {
       type: Schema.Types.ObjectId,

@@ -1,12 +1,18 @@
 import { Request, Response, NextFunction, CookieOptions } from 'express';
 import * as authService from '../services/auth.service';
-import { registerSchema, loginSchema } from '../schemas/auth.schema';
+import {
+  registerSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from '../schemas/auth.schema';
 
 // ============================================
 // CONTROLADOR DE AUTENTICACIÓN
 // ============================================
 // Dominio: Centro de Rehabilitación Física
 // Semana 07: Autenticación JWT
+// Semana 10: forgot-password / reset-password
 // ============================================
 
 const isProduction = process.env.NODE_ENV === 'production';
@@ -100,6 +106,39 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
     await authService.logout(userId);
     clearTokenCookies(res);
     res.status(200).json({ message: 'Sesión cerrada' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ─── Semana 10: Reset de contraseña ─────────────────────────────────────────
+
+export async function forgotPassword(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const dto = forgotPasswordSchema.parse(req.body);
+    await authService.forgotPassword(dto.email);
+    // Respuesta SIEMPRE la misma — evita user enumeration
+    res.status(200).json({
+      message: 'Si el correo existe, recibirás instrucciones para restaurar tu contraseña.',
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetPassword(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const dto = resetPasswordSchema.parse(req.body);
+    await authService.resetPassword(dto.token, dto.password);
+    res.status(200).json({ message: 'Contraseña actualizada correctamente.' });
   } catch (err) {
     next(err);
   }

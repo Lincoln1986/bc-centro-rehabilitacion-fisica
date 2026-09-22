@@ -8,6 +8,7 @@ import { authLimiter } from '../config/security';
 // ============================================
 // Dominio: Centro de Rehabilitación Física
 // Semana 08: Rate limiting en endpoints de auth
+// Semana 10: forgot-password / reset-password (también con rate limit)
 // ============================================
 
 const router = Router();
@@ -16,6 +17,10 @@ const router = Router();
 router.post('/register', authLimiter, authController.register);
 router.post('/login', authLimiter, authController.login);
 router.post('/refresh', authController.refresh);
+
+// Semana 10 — recuperación de contraseña
+router.post('/forgot-password', authLimiter, authController.forgotPassword);
+router.post('/reset-password', authLimiter, authController.resetPassword);
 
 // Rutas protegidas
 router.get('/me', authMiddleware, authController.me);

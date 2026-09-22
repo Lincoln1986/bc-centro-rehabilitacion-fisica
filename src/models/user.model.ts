@@ -5,6 +5,7 @@ import mongoose, { Document, Schema } from 'mongoose';
 // ============================================
 // Dominio: Centro de Rehabilitación Física
 // Semana 07: Autenticación JWT
+// Semana 10: Avatar en Cloudinary + reset de contraseña
 // ============================================
 
 export interface IUser extends Document {
@@ -13,6 +14,10 @@ export interface IUser extends Document {
   name: string;
   role: 'user' | 'admin';
   refreshToken?: string;
+  avatarUrl?: string;
+  avatarPublicId?: string;
+  resetPasswordToken?: string;
+  resetPasswordTokenExpiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,6 +49,23 @@ const userSchema = new Schema<IUser>(
     refreshToken: {
       type: String,
       select: false, // nunca se devuelve por defecto
+    },
+    // Semana 10: avatar almacenado en Cloudinary
+    avatarUrl: {
+      type: String,
+    },
+    avatarPublicId: {
+      type: String,
+      select: false,
+    },
+    // Semana 10: token temporal de reset de contraseña (1 hora)
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+    resetPasswordTokenExpiresAt: {
+      type: Date,
+      select: false,
     },
   },
   { timestamps: true }
